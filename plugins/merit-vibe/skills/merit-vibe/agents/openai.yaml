@@ -1,0 +1,4 @@
+interface:
+  display_name: "功德木鱼"
+  short_description: "打开功德木鱼、试敲音效、查看累计功德，并调整音量和静音设置。"
+  default_prompt: "使用 $merit-vibe 打开功德木鱼并试敲一下。"

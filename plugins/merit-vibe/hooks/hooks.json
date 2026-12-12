@@ -1,0 +1,20 @@
+{
+  "description": "Only observes Codex lifecycle events. Never blocks or continues the agent.",
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{
+      "type": "command",
+      "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook']))\"",
+      "timeout": 5
+    }] }],
+    "Stop": [{ "hooks": [{
+      "type": "command",
+      "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook']))\"",
+      "timeout": 5
+    }] }],
+    "Interrupt": [{ "hooks": [{
+      "type": "command",
+      "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook']))\"",
+      "timeout": 3
+    }] }]
+  }
+}

@@ -1,0 +1,9 @@
+.runtime/
+dist/
+node_modules/
+*.log
+.env
+.env.*
+.merit-vibe/
+Thumbs.db
+.DS_Store

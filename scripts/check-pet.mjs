@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { startPet as launchPet, stopPet } from '../plugins/merit-vibe/lib/pet.mjs';
+import { readJson, commitRecord, eventKey, setSettings } from '../plugins/merit-vibe/lib/core.mjs';
+async function startPet(home) { await setSettings(home,{enabled:true,pet:true}); return launchPet(home); }
+if (process.platform !== 'win32') throw new Error('Windows smoke test only');
+await mkdir('.runtime', { recursive: true });
+const home = await mkdtemp(resolve('.runtime/pet-smoke-'));
+async function until(check) {
+  for (let i = 0; i < 50; i++) { if (await check()) return; await delay(100); }
+  throw new Error('Pet condition timed out');
+}
+const status = () => readJson(join(home, 'pet-status.json'));
+try {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  await commitRecord(home, { id: eventKey('pet-smoke', 'yesterday'), tokens: 0, completedAt: yesterday.toISOString(), merit: 1 });
+  await commitRecord(home, { id: eventKey('pet-smoke', 'failed'), tokens: 0, completedAt: new Date().toISOString(), status: 'failed', merit: 0 });
+  await startPet(home);
+  const first = await status();
+  assert.equal(first.visible, true);
+  assert.equal(first.total, 1);
+  assert.equal(first.today, 0);
+  await startPet(home);
+  assert.equal((await status()).pid, first.pid);
+  const record = { id: eventKey('pet-smoke', 'one'), tokens: 300000, completedAt: new Date().toISOString(), merit: 1, source: 'test', toolName: 'Codex', title: '修复木鱼通知' };
+  await commitRecord(home, record);
+  await until(async () => (await status())?.total === 2);
+  assert.equal((await status()).today, 1);
+  await until(async () => (await status())?.gainVisible === true);
+  assert.equal((await status()).gainText, '功德 +1');
+  await delay(6000);
+  assert.equal((await status()).unread, 1, 'Notification must survive animation timeout');
+  assert.equal((await status()).gainVisible, false, 'Merit popup should fade without clearing unread');
+  assert.equal((await status()).notice, 'Codex / 修复木鱼通知');
+  const harnessRecord = { ...record, id: eventKey('dsh-smoke','two'), source:'deepseek-harness', toolName:'DeepSeek Harness', title:'Harness completion' };
+  await commitRecord(home, harnessRecord);
+  await until(async () => (await status())?.strikes === 2);
+  assert.equal((await status()).lastStrikeSource, 'deepseek-harness');
+  assert.equal((await status()).notice, 'Codex / 修复木鱼通知', 'Unread first notice is retained while the second completion strikes');
+  assert.equal((await status()).unread, 2);
+  await stopPet(home);
+  await until(async () => (await status()) === null);
+  await startPet(home);
+  await until(async () => (await status())?.notice === 'Codex / 修复木鱼通知');
+  assert.equal((await status()).unread, 2, 'Unread notifications survive restart');
+  assert.equal((await status()).strikes, 0, 'Restored unread items do not replay completion strikes');
+  assert.equal((await status()).gainVisible, false, 'Restored messages should not replay merit popup');
+  await commitRecord(home, record);
+  await delay(1100);
+  assert.equal((await status()).total, 3);
+  assert.equal((await status()).today, 2);
+  const repeated = { ...harnessRecord, id: eventKey('dsh-smoke','three'), sessionId:'same-chat', title:'Original title' };
+  await commitRecord(home, repeated);
+  await commitRecord(home, { ...repeated, id:eventKey('dsh-smoke','four'), title:'Updated title', completedAt:new Date().toISOString() });
+  await until(async () => (await status())?.unread === 4);
+  assert.deepEqual((await status()).groups.map(g => [g.source,g.conversations,g.completions]), [ ['test',1,1], ['deepseek-harness',2,3] ]);
+  assert.equal((await status()).expandedSource, null, 'Groups start collapsed');
+  await stopPet(home);
+  await until(async () => (await status()) === null);
+  await startPet(home);
+  assert.equal((await status()).unread, 4);
+  assert.equal((await status()).groups.find(g => g.source === 'deepseek-harness').conversations, 2, 'Same chat remains merged across restart');
+  assert.equal((await status()).strikes, 0);
+  console.log('Native pet heartbeat, single instance, local-day counts, failure exclusion and deduplication passed.');
+} finally { await stopPet(home); }
+await until(async () => (await status()) === null);
+console.log('Native pet closed successfully; real merit data was not changed.');

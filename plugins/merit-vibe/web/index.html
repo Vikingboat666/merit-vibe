@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Merit Vibe · 功德木鱼</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <main>
+    <header><a class="brand" href="/">merit<span>vibe</span><i>功德木鱼</i></a><span class="badge" id="connection">正在连接</span></header>
+    <section class="intro"><div class="eyebrow">少一分执念，多一份功德</div><h1>AI 干活。<br>你攒功德。</h1><p>每一轮结束，听见努力落地的声音。</p></section>
+    <section class="altar" aria-label="木鱼展示">
+      <div class="halo"></div>
+      <div class="float-text" id="merit-label" aria-live="polite"></div>
+      <button id="fish" aria-label="试敲木鱼，不增加功德" title="试敲一下">
+        <svg viewBox="0 0 420 330" role="img" aria-label="一只温润的木鱼">
+          <defs>
+            <radialGradient id="wood" cx="35%" cy="28%" r="80%"><stop stop-color="#d9a96b"/><stop offset=".48" stop-color="#ae7544"/><stop offset="1" stop-color="#603824"/></radialGradient>
+            <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#e6bb7b"/><stop offset="1" stop-color="#855132"/></linearGradient>
+            <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+          </defs>
+          <ellipse cx="213" cy="283" rx="126" ry="14" fill="#60472f" opacity=".15" filter="url(#shadow)"/>
+          <path d="M77 200C65 151 85 94 144 64C204 32 278 52 319 103C349 141 351 198 322 230C292 266 241 282 182 272C123 263 85 242 77 200Z" fill="url(#wood)"/>
+          <path d="M101 138C132 77 220 62 281 104M91 163C126 100 217 82 296 125M91 190C127 127 219 105 309 151M107 220C143 154 226 134 320 179M135 244C167 191 237 163 313 202" fill="none" stroke="#663b23" stroke-width="2" opacity=".16"/>
+          <path d="M101 134C145 96 224 99 284 143C309 162 325 182 325 198C323 216 309 222 296 211C251 172 191 152 138 158C115 162 92 156 101 134Z" fill="#4c2c20"/>
+          <path d="M106 130C151 96 228 105 286 148C310 166 323 184 325 197" fill="none" stroke="url(#rim)" stroke-width="12" stroke-linecap="round"/>
+          <path d="M126 168C170 157 237 174 283 206" fill="none" stroke="#e1aa68" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+          <path d="M151 72C178 59 211 57 237 65" stroke="#f4d4a4" stroke-width="6" fill="none" opacity=".4" stroke-linecap="round"/>
+          <g id="mallet"><path d="M290 68L361 18" stroke="#75472b" stroke-width="12" stroke-linecap="round"/><path d="M291 65L359 17" stroke="#ba8b56" stroke-width="5" stroke-linecap="round"/><ellipse cx="282" cy="73" rx="27" ry="19" transform="rotate(-32 282 73)" fill="#c3955b"/><path d="M262 71C266 61 281 55 291 59" stroke="#e2ba83" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+        </svg>
+      </button>
+      <div class="state" id="activity">静候下一份功德</div>
+      <div class="usage" id="usage">任务结束后，木鱼随本轮 token 用量变化</div>
+    </section>
+    <section class="metrics" aria-label="功德统计">
+      <div><span>今日功德</span><strong id="today">0</strong></div>
+      <div><span>累计功德</span><strong id="total">0</strong></div>
+      <div><span>已记录 token</span><strong id="tokens">0</strong></div>
+    </section>
+    <section class="controls">
+      <div class="demo"><label for="power">试敲力度</label><select id="power"><option value="3000">轻叩 · 3k</option><option value="30000" selected>清响 · 30k</option><option value="300000">浑厚 · 300k</option><option value="1000000">洪钟 · 1m</option></select><button class="primary" id="try">试敲一下 <span>↗</span></button></div>
+      <div class="sound"><button id="mute" aria-pressed="false">声音已开启</button><label class="sr-only" for="volume">音量</label><input id="volume" type="range" min="0" max="1" step="0.05" value="0.55" aria-label="音量"></div>
+    </section>
+    <p class="note">试敲不计功德 · 自动敲击使用系统音频，关闭此页面也能听见</p>
+    <p class="diagnostic" id="diagnostic" hidden></p>
+    <details><summary>最近的功德 <span>本地记录</span></summary><ol id="history"><li class="empty">还没有记录。连接插件后，完成一轮 Codex 对话试试。</li></ol></details>
+    <footer><span>MERIT VIBE / CODEX PREVIEW</span><span>一声木鱼，一事了。</span></footer>
+  </main><script type="module" src="/app.js"></script>
+</body></html>

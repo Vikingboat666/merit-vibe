@@ -1,0 +1,18 @@
+{
+  "name": "merit-vibe-workspace",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:adapters": "node scripts/build-adapters.mjs",
+    "build:release": "node scripts/build-release.mjs",
+    "pack:release": "node scripts/pack-release.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:codex": "node scripts/check-codex.mjs",
+    "test:pet-startup": "node scripts/check-pet-startup.mjs",
+    "test:pet-lifecycle": "node scripts/check-pet-lifecycle.mjs",
+    "start": "node plugins/merit-vibe/bin/merit-vibe.mjs serve",
+    "demo": "node plugins/merit-vibe/bin/merit-vibe.mjs demo"
+  },
+  "engines": { "node": ">=20" }
+}
