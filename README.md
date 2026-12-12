@@ -4,6 +4,9 @@
 
 AI 每做完一件事，桌面上的木鱼就「笃」一声。你的功德 +1。
 
+> [!IMPORTANT]
+> **木鱼完全在本机运行。** 功德、提醒和设置都留在你的电脑上。木鱼不会把你的代码、提示词或 AI 回复上传到外部服务。
+
 ## 目前支持的 AI 工具
 
 - Codex
@@ -13,7 +16,15 @@ AI 每做完一件事，桌面上的木鱼就「笃」一声。你的功德 +1�
 
 ## 安装
 
-需要 **Windows 10/11** 和 **Node.js 20+**。从 GitHub 的 **Releases** 下载对应插件包，按你使用的工具安装，再在新对话里说「打开木鱼」。[查看安装方法](RELEASE-INSTALL.md)
+需要 **Windows 10/11** 和 **Node.js 20+**。选你用的工具，在宿主里直接装：[Codex](RELEASE-INSTALL.md#codex) · [Claude Code](RELEASE-INSTALL.md#claude-code) · [WorkBuddy](RELEASE-INSTALL.md#workbuddy) · [DeepSeek Harness](RELEASE-INSTALL.md#deepseek-harness)。装完对 AI 说「打开木鱼」。
+
+也可以把这段话复制到你正在用的本机 AI 工具里：
+
+```text
+帮我把电子木鱼 Merit Vibe 装到当前工具。请先读 https://github.com/Vikingboat666/merit-vibe/blob/main/INSTALL-FOR-AI.md，按里面的步骤安装并检查木鱼能否打开。需要我审核时告诉我。
+```
+
+[给人看的安装指南](RELEASE-INSTALL.md) · [给 AI 的安装说明](INSTALL-FOR-AI.md)
 
 每个工具各安装一次，共用一只 Windows 桌宠、功德和设置。Codex 首次安装和钩子更新后需要在宿主里审核。
 
@@ -41,7 +52,9 @@ Display languages include English, Simplified Chinese, Traditional Chinese, Japa
 
 Claude Code 可唤回已绑定的原终端，原终端关闭后恢复同一会话；Windows Terminal 目前支持只有一个控制台的窗口。多标签、分屏及编辑器集成终端无法精确定位时保留提醒。各工具的完成判断、用量口径与导航边界见 [INSTALL-TOOLS.md](INSTALL-TOOLS.md) 和 [ADAPTERS.md](ADAPTERS.md)。
 
-功德表示宿主报告一轮成功完成，不代表代码通过验收。失败、取消、子任务和重复事件不额外计数。用量缺失时显示未知，token 统计不能作为账单。所有处理在本机完成；功德记录不保存提示词、模型回答或代码，保留用于提醒的最小任务身份与标题。
+功德表示宿主报告一轮成功完成，不代表代码通过验收。失败、取消、子任务和重复事件不额外计数。用量缺失时显示未知，token 统计不能作为账单。
+
+为了显示提醒和返回对话，木鱼会在本机保存会话标识、任务标题等必要信息。功德记录不保存提示词、AI 回复或代码正文。AI 工具本身按各自的规则处理模型请求。
 
 素材来源见 [素材鸣谢](THIRD-PARTY-NOTICES.md)。桌宠支持 Windows。使用各宿主的验证范围见 [验收记录](ACCEPTANCE.md)。
 
@@ -58,5 +71,3 @@ node scripts/check-release-dsh.mjs
 `npm run pack:release` 在 `dist/release-assets` 生成插件市场 ZIP、DSH `.tgz` 和 SHA-256 校验清单。安装验收脚本可使用隔离宿主配置和测试事件检查安装、任务完成与桌宠反馈。
 
 原生桌宠回归入口：`npm run test:pet-lifecycle`、`npm run test:pet-startup`、`scripts/check-pet-tray.ps1`、`scripts/check-pet-interactions.ps1`、`scripts/check-fullscreen.ps1`。测试只操作自己的临时木鱼与数据。
-
-`npm run build:adapters` 保留给本机旧开发安装，相关路径迁移见 [INSTALL-LEGACY.md](INSTALL-LEGACY.md)。正常用户不需要运行它，也不需要打开旧网页调试入口。

@@ -92,7 +92,8 @@ test('interrupt clears activity and unsupported hooks never alter state', async 
 test('packaged shell command works with an installed path containing spaces', async () => {
   const home=await dir(), plugin=join(home,'installed plugin');
   await cp(resolve('plugins/merit-vibe'),plugin,{recursive:true});
-  const config=JSON.parse(await readFile(join(plugin,'hooks/hooks.json'),'utf8'));
+  const manifest=JSON.parse(await readFile(join(plugin,'.codex-plugin/plugin.json'),'utf8'));
+  const config=JSON.parse(await readFile(join(plugin,manifest.hooks),'utf8'));
   const cmd=config.hooks.UserPromptSubmit[0].hooks[0].command;
   const input=JSON.stringify({hook_event_name:'UserPromptSubmit',session_id:'s',turn_id:'space-path'});
   const shell=process.platform==='win32'?'powershell.exe':'/bin/sh';

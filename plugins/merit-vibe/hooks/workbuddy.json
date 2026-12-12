@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.CODEBUDDY_PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook-workbuddy']))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.CODEBUDDY_PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook-workbuddy']))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "FinalStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.CODEBUDDY_PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook-workbuddy']))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.CODEBUDDY_PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook-workbuddy']))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.CODEBUDDY_PLUGIN_ROOT,'bin','merit-vibe.mjs')).href).then(m=>m.main(['hook-workbuddy']))\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

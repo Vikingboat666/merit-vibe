@@ -22,13 +22,14 @@ async function command(args){try{const r=await run(host.file,[...host.prefix,...
 async function pack(){const npm=join(dirname(process.execPath),'node_modules/npm/bin/npm-cli.js');const r=await run(process.execPath,[npm,'pack','--json','--ignore-scripts','--pack-destination',packages],{cwd:release.dsh,windowsHide:true,timeout:30000});return join(packages,JSON.parse(r.stdout)[0].filename);}
 let sharedCli,web;
 try {
-  const archive=process.argv[2]?resolve(process.argv[2]):await pack();
+  const requested=process.argv[2];
+  const archive=requested?(requested.startsWith('https://')?requested:resolve(requested)):await pack();
   report.archive=archive;
   await command(['plugin','--profile','web','add',archive]);
   const installed=join(config,'profiles/web/node_modules/dsh-merit-vibe');
   const initial=JSON.parse(await readFile(join(installed,'package.json'),'utf8'));assert.equal(initial.version,'0.6.0');
   assert.ok(JSON.parse(await readFile(join(config,'profiles/web/package.json'),'utf8')).dsh.profile.bundles.includes('dsh-merit-vibe'));
-  report.checks.push('Official DSH bundle installed from a prebuilt local tgz without source-path configuration.');
+  report.checks.push(`Official DSH bundle installed from ${archive.startsWith('https://')?'a remote HTTPS tarball':'a local tarball'} without source-path configuration.`);
   const sdk=await run(host.file,['--expose-internals',resolve('scripts/check-dsh-installed.mjs'),installed],{windowsHide:true,env,timeout:30000,maxBuffer:2000000});
   report.sdk=sdk.stdout;assert.equal((await state(home)).total,initialTotal+1);report.checks.push('Installed bundle consumed native DSH root-session events and exposed its management tool; shared merit increased once.');
   const status=await readJson(join(home,'pet-status.json'));assert.ok(status?.trayVisible);report.petPid=status.pid;

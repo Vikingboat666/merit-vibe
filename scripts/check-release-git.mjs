@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {mkdtemp,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
+import {cp,mkdtemp,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve,join,sep} from 'node:path';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -10,8 +10,11 @@ import {locateWorkBuddy} from '../plugins/merit-vibe/lib/host-paths.mjs';
 
 const run=promisify(execFile),root=await mkdtemp(resolve('.runtime/release-git 中文 '));
 const repo=join(root,'source'),remote=join(root,'remote'),bare=join(remote,'merit-vibe.git');
-const archive=process.argv[2]?resolve(process.argv[2]):null;
-if(archive){
+const source=process.argv[2]==='--source'?resolve(process.argv[3]):null;
+const archive=!source&&process.argv[2]?resolve(process.argv[2]):null;
+if(source){
+  await cp(source,repo,{recursive:true});
+}else if(archive){
   await mkdir(repo,{recursive:true});
   await run('tar',['-xf',archive,'-C',repo],{windowsHide:true,timeout:30000});
 }else{
@@ -91,8 +94,13 @@ async function codexInspection() {
 }
 try {
   const installed=await Promise.allSettled(Object.keys(hosts).map(async name=>{
-    await command(name,['plugin','marketplace','add',archive?repo:url]);
-    await command(name,['plugin',name==='codex'?'add':'install','merit-vibe@merit-vibe']);
+    const marketplace=archive?repo:url;
+    if(name==='claude'){
+      await command(name,['plugin','install','merit-vibe','--marketplace',marketplace]);
+    }else{
+      await command(name,['plugin','marketplace','add',marketplace]);
+      await command(name,['plugin',name==='codex'?'add':'install','merit-vibe@merit-vibe']);
+    }
     const item=entry(name,await list(name));assert.equal(item?.version,'0.6.0');assert.equal(item.enabled,true);
     report.hosts[name].installedVersion=item.version;
     report.hosts[name].installPath=item.installPath||join(hosts[name].config,'plugins/cache/merit-vibe/merit-vibe/0.6.0');

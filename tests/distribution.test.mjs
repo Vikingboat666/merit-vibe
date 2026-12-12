@@ -10,7 +10,12 @@ test('one relocated release preserves separate host hooks and a self-contained D
   const result=await buildRelease(root);
   const loaded=[];
   for(const host of ['codex','claude','codebuddy']) {
-    const manifest=JSON.parse(await readFile(join(result.plugin,`.${host}-plugin/plugin.json`),'utf8'));
+    const manifestPath=`.${host}-plugin/plugin.json`;
+    const sourceManifest=await readFile(join('plugins/merit-vibe',manifestPath),'utf8');
+    assert.equal(await readFile(join(result.plugin,manifestPath),'utf8'),sourceManifest);
+    const catalog=host==='codex'?'.agents/plugins/marketplace.json':`.${host}-plugin/marketplace.json`;
+    assert.equal(await readFile(join(result.output,catalog),'utf8'),await readFile(catalog,'utf8'));
+    const manifest=JSON.parse(sourceManifest);
     await access(join(result.plugin,manifest.hooks));
     loaded.push(manifest.hooks);
     assert.equal(manifest.version,result.version);

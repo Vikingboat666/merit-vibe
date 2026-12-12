@@ -7,3 +7,8 @@ node_modules/
 .merit-vibe/
 Thumbs.db
 .DS_Store
+
+# Local planning and legacy installation notes
+/TODO.md
+/INSTALL-LEGACY.md
+/WORKBUDDY.md

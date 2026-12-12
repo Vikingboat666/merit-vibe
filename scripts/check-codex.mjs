@@ -15,7 +15,7 @@ const run = args => {
   return result.stdout;
 };
 run(['plugin', 'marketplace', 'add', resolve('.'), '--json']);
-run(['plugin', 'add', 'merit-vibe@merit-vibe-local', '--json']);
+run(['plugin', 'add', 'merit-vibe@merit-vibe', '--json']);
 run(['plugin', 'list', '--json']);
 const child = spawn('codex', ['app-server'], { env: { ...process.env, CODEX_HOME: home }, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
 let diagnostics = '';
@@ -43,7 +43,7 @@ try {
   const result = await rpc('hooks/list', { cwds:[resolve('.')] });
   const hooks = result.data.flatMap(x=>x.hooks).filter(x=>x.pluginId?.startsWith('merit-vibe@'));
   if (!hooks.length) {
-    console.log(JSON.stringify(await rpc('plugin/read',{pluginName:'merit-vibe',marketplacePath:resolve('.claude-plugin/marketplace.json')})));
+    console.log(JSON.stringify(await rpc('plugin/read',{pluginName:'merit-vibe',marketplacePath:resolve('.agents/plugins/marketplace.json')})));
     console.log(diagnostics);
   }
   assert.equal(hooks.length,3,`Expected 3 plugin hooks: ${JSON.stringify(result)}`);

@@ -1,5 +1,5 @@
 import {access,cp,mkdir,readFile,writeFile,unlink} from 'node:fs/promises';
-import {resolve,join} from 'node:path';
+import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const workspace=resolve(fileURLToPath(new URL('..',import.meta.url)));
@@ -15,23 +15,20 @@ export async function buildRelease(output=resolve(workspace,'dist/release')) {
     await mkdir(target,{recursive:true});
     for(const dir of ['bin','lib','scripts','assets','adapters','skills'])await cp(join(source,dir),join(target,dir),{recursive:true});
   }
-  // Each host gets its own hook file. No default hooks/hooks.json that another host could load.
-  await mkdir(join(plugin,'hooks'),{recursive:true});
-  await cp(join(source,'hooks/hooks.json'),join(plugin,'hooks/codex.json'));
-  await unlink(join(plugin,'hooks/hooks.json')).catch(e=>{if(e.code!=='ENOENT')throw e});
-  for(const [host,env,adapter,events] of [
-    ['claude','CLAUDE_PLUGIN_ROOT','hook-claude',['SessionStart','UserPromptSubmit','Stop','SessionEnd']],
-    ['workbuddy','CODEBUDDY_PLUGIN_ROOT','hook-workbuddy',['SessionStart','UserPromptSubmit','FinalStop','StopFailure','SessionEnd']]
-  ]) {
-    const command=`node -e "import(require('node:url').pathToFileURL(require('node:path').join(process.env.${env},'bin','merit-vibe.mjs')).href).then(m=>m.main(['${adapter}']))"`;
-    await json(join(plugin,'hooks',host+'.json'),{hooks:Object.fromEntries(events.map(event=>[event,[{hooks:[{type:'command',command,timeout:10}]}]]))});
+  // The ZIP and the GitHub marketplace use the same host-specific catalogs and hooks.
+  const marketplaceFiles = ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json', '.codebuddy-plugin/marketplace.json'];
+  for (const host of ['codex','claude','codebuddy']) {
+    const file = `plugins/merit-vibe/.${host}-plugin/plugin.json`;
+    const manifest = JSON.parse(await readFile(join(workspace,file),'utf8'));
+    if (manifest.version !== version) throw new Error(`Version mismatch in ${file}`);
+    marketplaceFiles.push(file);
   }
-  const codex=JSON.parse(await readFile(join(source,'.codex-plugin/plugin.json'),'utf8'));
-  await json(join(plugin,'.codex-plugin/plugin.json'),{...codex,version,hooks:'./hooks/codex.json'});
-  await json(join(plugin,'.claude-plugin/plugin.json'),{...info,hooks:'./hooks/claude.json'});
-  await json(join(plugin,'.codebuddy-plugin/plugin.json'),{...info,hooks:'./hooks/workbuddy.json',keywords:['电子木鱼','木鱼','功德','任务提醒']});
-  await json(join(output,'.agents/plugins/marketplace.json'),{name:'merit-vibe',owner:{name:'Merit Vibe'},plugins:[{name:'merit-vibe',source:{source:'local',path:'./plugins/merit-vibe'},policy:{installation:'AVAILABLE',authentication:'ON_INSTALL'},category:'Productivity'}]});
-  for(const host of ['claude','codebuddy'])await json(join(output,`.${host}-plugin/marketplace.json`),{name:'merit-vibe',owner:{name:'Merit Vibe'},plugins:[{...info,source:'./plugins/merit-vibe'}]});
+  for (const host of ['codex','claude','workbuddy']) marketplaceFiles.push(`plugins/merit-vibe/hooks/${host}.json`);
+  for (const file of marketplaceFiles) {
+    await mkdir(dirname(join(output,file)),{recursive:true});
+    await cp(join(workspace,file),join(output,file));
+  }
+  await unlink(join(plugin,'hooks/hooks.json')).catch(e=>{if(e.code!=='ENOENT')throw e});
   await json(join(dsh,'package.json'),{
     name:'dsh-merit-vibe',version,type:'module',description:info.description,author:'Merit Vibe',
     main:'adapters/deepseek-harness.mjs',

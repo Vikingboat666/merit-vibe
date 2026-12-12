@@ -1,14 +1,18 @@
 {
   "name": "merit-vibe",
-  "version": "0.3.0",
+  "version": "0.6.0",
   "description": "Codex 每结束一轮执行，敲一次木鱼，积一份功德。",
   "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
+  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "Merit Vibe · 功德木鱼",
     "shortDescription": "AI 干活，你攒功德。",
     "category": "Productivity",
     "brandColor": "#976444"
   },
-  "extensions": { "com.openai": { "onboardingSkill": "./skills/merit-vibe/SKILL.md" } }
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/merit-vibe/SKILL.md"
+    }
+  }
 }

@@ -1,0 +1,20 @@
+{
+  "name": "merit-vibe",
+  "owner": {
+    "name": "Merit Vibe"
+  },
+  "plugins": [
+    {
+      "name": "merit-vibe",
+      "source": {
+        "source": "local",
+        "path": "./plugins/merit-vibe"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

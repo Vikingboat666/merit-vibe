@@ -33,7 +33,7 @@ await json(join(workbuddyRoot,'.codebuddy-plugin/marketplace.json'),{
   name:'merit-vibe-workbuddy',owner:{name:'Merit Vibe'},plugins:[{...workbuddyInfo,source:'./plugins/merit-vibe'}]
 });
 await cp(resolve('scripts/install-workbuddy.mjs'),join(workbuddyRoot,'install.mjs'));
-await cp(resolve('WORKBUDDY.md'),join(workbuddyRoot,'README.md'));
+await writeFile(join(workbuddyRoot,'README.md'), '# Merit Vibe · WorkBuddy\n\n[安装电子木鱼](https://github.com/Vikingboat666/merit-vibe/blob/main/RELEASE-INSTALL.md#workbuddy)\n');
 await json(join(dsh,'package.json'), {name:'dsh-merit-vibe',version:'0.4.1',type:'module',main:'adapters/deepseek-harness.mjs',exports:'./adapters/deepseek-harness.mjs',engines:{node:'>=20'}});
 await json(join(navigation,'package.json'), {name:'dsh-merit-vibe-navigation',version:'0.4.3',type:'module',main:'adapters/dsh-navigation-entry.mjs',exports:{'.':'./adapters/dsh-navigation-entry.mjs','./client':'./adapters/dsh-client.js'},dsh:{client:{platform:'web',inject:['@deepseek-ai/dsh-client-ui-workspace']}},engines:{node:'>=20'}});
 await json(join(management,'package.json'),{name:'dsh-merit-vibe-management',version:'0.5.0',type:'module',main:'adapters/dsh-management-entry.mjs',exports:'./adapters/dsh-management-entry.mjs',engines:{node:'>=20'}});
